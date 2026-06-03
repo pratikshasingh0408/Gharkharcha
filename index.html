@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GharKharcha — Household Finance Tracker</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-brand">
+      <div class="brand-icon">🏠</div>
+      <div>
+        <h1 class="brand-name">GharKharcha</h1>
+        <p class="brand-sub">Household Finance Tracker</p>
+      </div>
+    </div>
+    <div class="month-selector">
+      <button class="month-btn" onclick="changeMonth(-1)">‹</button>
+      <span class="month-label" id="monthLabel">—</span>
+      <button class="month-btn" onclick="changeMonth(1)">›</button>
+    </div>
+  </header>
+
+  <!-- SALARY BAR -->
+  <section class="salary-bar">
+    <div class="salary-input-wrap">
+      <label class="salary-label">💼 Monthly Salary / Income</label>
+      <div class="salary-field">
+        <span class="rupee-prefix">₹</span>
+        <input type="number" id="salaryInput" placeholder="Enter your salary" min="0" oninput="updateSalary()"/>
+      </div>
+    </div>
+    <div class="salary-stats">
+      <div class="stat-pill stat-spent">
+        <span class="stat-pill-label">Spent</span>
+        <span class="stat-pill-val" id="headerSpent">₹0</span>
+      </div>
+      <div class="stat-pill stat-saved">
+        <span class="stat-pill-label">Saved</span>
+        <span class="stat-pill-val" id="headerSaved">₹0</span>
+      </div>
+      <div class="stat-pill stat-invest">
+        <span class="stat-pill-label">Invested</span>
+        <span class="stat-pill-val" id="headerInvested">₹0</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROGRESS BAR -->
+  <div class="budget-bar-wrap">
+    <div class="budget-bar-track">
+      <div class="budget-bar-fill" id="budgetBarFill"></div>
+    </div>
+    <span class="budget-bar-pct" id="budgetBarPct">0% of salary spent</span>
+  </div>
+
+  <!-- SUMMARY CARDS -->
+  <section class="cards-row">
+    <div class="card c-salary">
+      <div class="card-emoji">💼</div>
+      <p class="card-lbl">Total Income</p>
+      <h2 class="card-val" id="cardSalary">₹0</h2>
+    </div>
+    <div class="card c-spent">
+      <div class="card-emoji">🛒</div>
+      <p class="card-lbl">Total Spent</p>
+      <h2 class="card-val" id="cardSpent">₹0</h2>
+    </div>
+    <div class="card c-invest">
+      <div class="card-emoji">📈</div>
+      <p class="card-lbl">Investments</p>
+      <h2 class="card-val" id="cardInvest">₹0</h2>
+    </div>
+    <div class="card c-savings">
+      <div class="card-emoji">🐷</div>
+      <p class="card-lbl">Net Savings</p>
+      <h2 class="card-val" id="cardSavings">₹0</h2>
+    </div>
+  </section>
+
+  <!-- MAIN LAYOUT -->
+  <div class="main-wrap">
+
+    <!-- LEFT: ADD EXPENSE + CATEGORY BREAKDOWN -->
+    <aside class="left-col">
+
+      <!-- ADD EXPENSE FORM -->
+      <div class="panel">
+        <h3 class="panel-title">➕ Add Expense</h3>
+
+        <div class="fg">
+          <label>What did you spend on?</label>
+          <input type="text" id="expName" placeholder="e.g. Big Basket order, Netflix bill…"/>
+        </div>
+
+        <div class="fg">
+          <label>Category</label>
+          <div class="cat-grid" id="catGrid">
+            <!-- populated by JS -->
+          </div>
+        </div>
+
+        <div class="frow">
+          <div class="fg">
+            <label>Amount (₹)</label>
+            <div class="amount-field">
+              <span class="rupee-prefix">₹</span>
+              <input type="number" id="expAmount" placeholder="0" min="0"/>
+            </div>
+          </div>
+          <div class="fg">
+            <label>Date</label>
+            <input type="date" id="expDate"/>
+          </div>
+        </div>
+
+        <div class="fg">
+          <label>Note (optional)</label>
+          <input type="text" id="expNote" placeholder="Any extra detail…"/>
+        </div>
+
+        <button class="btn-primary" onclick="addExpense()">Add Expense</button>
+      </div>
+
+      <!-- CATEGORY BREAKDOWN -->
+      <div class="panel">
+        <h3 class="panel-title">📊 Category Breakdown</h3>
+        <div id="breakdownList" class="breakdown-list">
+          <p class="empty-text">No expenses this month yet.</p>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- RIGHT: TRANSACTION LIST -->
+    <section class="right-col">
+      <div class="panel">
+        <div class="list-top">
+          <h3 class="panel-title">📋 This Month's Transactions</h3>
+          <div class="list-actions">
+            <select id="filterCat" onchange="renderTransactions()" class="filter-sel">
+              <option value="all">All Categories</option>
+            </select>
+            <button class="btn-export" onclick="exportCSV()">⬇ CSV</button>
+          </div>
+        </div>
+
+        <div id="txnList" class="txn-list">
+          <div class="empty-state">
+            <span>🧾</span>
+            <p>No expenses added yet.<br/>Start by entering your salary and adding expenses!</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- SAVINGS GOAL -->
+      <div class="panel savings-goal-panel">
+        <h3 class="panel-title">🎯 Savings Goal</h3>
+        <div class="frow">
+          <div class="fg">
+            <label>Goal Name</label>
+            <input type="text" id="goalName" placeholder="e.g. Emergency Fund, Vacation"/>
+          </div>
+          <div class="fg">
+            <label>Target Amount (₹)</label>
+            <div class="amount-field">
+              <span class="rupee-prefix">₹</span>
+              <input type="number" id="goalTarget" placeholder="0" min="0"/>
+            </div>
+          </div>
+          <button class="btn-secondary" onclick="setGoal()">Set</button>
+        </div>
+        <div id="goalDisplay" class="goal-display" style="display:none;">
+          <div class="goal-info">
+            <span id="goalNameDisplay"></span>
+            <span id="goalPctDisplay" class="goal-pct"></span>
+          </div>
+          <div class="goal-track">
+            <div class="goal-fill" id="goalFill"></div>
+          </div>
+          <div class="goal-nums">
+            <span id="goalSavedAmt"></span>
+            <span id="goalTargetAmt"></span>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </div>
+
+ 
+  <script src="app.js"></script>
+</body>
+</html>
